@@ -1,0 +1,890 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Electricity Bill Calculator</title>
+
+<style>
+:root {
+  --bg: #050505;
+  --panel: #11100c;
+  --gold: #d4af37;
+  --gold-light: #f6dc86;
+  --text: #f5ecd5;
+  --muted: #a99a70;
+  --line: #403516;
+}
+
+* {
+  box-sizing: border-box;
+  font-family: "Times New Roman", "Noto Serif Bengali",
+    "Noto Sans Bengali", "SolaimanLipi", serif;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 35px 15px;
+  background: radial-gradient(ellipse at top, #29200a 0%, #080808 45%, #000 100%);
+  color: var(--text);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.app {
+  width: 100%;
+  max-width: 490px;
+  background: linear-gradient(145deg, #17140d, #090909);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 30px 26px;
+  box-shadow: 0 20px 70px #000, 0 0 30px #d4af3710;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+.icon {
+  font-size: 35px;
+  margin-bottom: 5px;
+}
+
+h1 {
+  font-size: 34px;
+  color: var(--gold);
+  margin: 0;
+  font-weight: bold;
+}
+
+.subtitle {
+  color: var(--muted);
+  font-size: 13px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-top: 5px;
+}
+
+.tag {
+  display: inline-block;
+  margin-top: 14px;
+  border: 1px solid var(--line);
+  color: var(--gold-light);
+  padding: 5px 13px;
+  border-radius: 30px;
+  font-size: 13px;
+}
+
+/* Language switcher */
+
+.language-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: #080807;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 22px;
+}
+
+.language-label {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.language-buttons {
+  display: flex;
+  gap: 7px;
+}
+
+.lang-btn {
+  width: auto;
+  margin: 0;
+  padding: 8px 16px;
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--gold-light);
+  border-radius: 20px;
+  font-size: 14px;
+}
+
+.lang-btn.active {
+  background: var(--gold);
+  color: #000;
+  border-color: var(--gold);
+}
+
+/* Inputs */
+
+label {
+  display: block;
+  margin-bottom: 20px;
+}
+
+label span {
+  display: block;
+  color: var(--muted);
+  font-size: 16px;
+  margin-bottom: 8px;
+}
+
+input {
+  width: 100%;
+  padding: 13px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: #080807;
+  color: var(--gold-light);
+  font-size: 20px;
+  outline: none;
+}
+
+input:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 12px #d4af3720;
+}
+
+input::placeholder {
+  color: #615638;
+}
+
+/* Information */
+
+.info {
+  background: #d4af370b;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 13px;
+  margin-bottom: 22px;
+}
+
+.info-title {
+  color: var(--gold);
+  font-size: 16px;
+  font-weight: bold;
+  margin-bottom: 5px;
+}
+
+.info p {
+  color: var(--muted);
+  font-size: 14px;
+  margin: 0;
+  line-height: 1.7;
+}
+
+/* Results */
+
+.result {
+  margin-top: 28px;
+  border-top: 1px solid var(--line);
+  padding-top: 22px;
+}
+
+.result-heading {
+  color: var(--muted);
+  font-size: 16px;
+}
+
+.total {
+  font-size: clamp(45px, 13vw, 65px);
+  font-weight: bold;
+  color: var(--gold-light);
+  margin: 5px 0 20px;
+  overflow-wrap: anywhere;
+}
+
+.currency {
+  font-size: 25px;
+  color: var(--gold);
+}
+
+.breakdown {
+  background: #080807;
+  border: 1px solid var(--line);
+  padding: 16px;
+  border-radius: 12px;
+}
+
+.line {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 11px 0;
+  font-size: 15px;
+}
+
+.line span:first-child {
+  color: var(--muted);
+}
+
+.line span:last-child {
+  color: var(--text);
+  text-align: right;
+}
+
+.line.final {
+  border-top: 1px solid var(--line);
+  padding-top: 13px;
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.line.final span:last-child {
+  color: var(--gold-light);
+}
+
+.rate-info {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+/* Buttons */
+
+button {
+  cursor: pointer;
+  transition: .2s;
+}
+
+button:hover {
+  transform: translateY(-2px);
+}
+
+.action-btn {
+  width: 100%;
+  margin-top: 14px;
+  padding: 13px;
+  border: none;
+  border-radius: 30px;
+  font-size: 17px;
+  font-weight: bold;
+}
+
+.pdf-btn {
+  background: transparent;
+  border: 1px solid var(--gold);
+  color: var(--gold-light);
+}
+
+.pdf-btn:hover {
+  background: var(--gold);
+  color: #080808;
+}
+
+.reset-btn {
+  background: linear-gradient(100deg, #b18c27, #f6dc86, #b18c27);
+  color: #080808;
+}
+
+.footer {
+  text-align: center;
+  margin-top: 22px;
+  font-size: 13px;
+  color: #75683f;
+}
+
+.print-date {
+  display: none;
+}
+
+/* Bangla typography */
+
+body[data-lang="bn"] * {
+  font-family: "Noto Serif Bengali", "Noto Sans Bengali",
+    "SolaimanLipi", "Times New Roman", serif;
+}
+
+body[data-lang="bn"] h1 {
+  font-size: 29px;
+}
+
+@media(max-width:380px) {
+  .app {
+    padding: 25px 18px;
+  }
+
+  h1 {
+    font-size: 29px;
+  }
+
+  .language-box {
+    flex-wrap: wrap;
+  }
+}
+
+/* PDF PRINT DESIGN */
+
+@media print {
+
+  @page {
+    size: A4;
+    margin: 20mm;
+  }
+
+  body {
+    background: white !important;
+    color: black !important;
+    display: block;
+    padding: 0;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 100%;
+    background: white !important;
+    color: black !important;
+    border: 2px solid #b18c27;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 30px;
+  }
+
+  .header {
+    border-bottom: 2px solid #b18c27;
+    padding-bottom: 20px;
+  }
+
+  h1 {
+    color: #9a7418 !important;
+  }
+
+  .subtitle,
+  .result-heading,
+  .line span:first-child,
+  .rate-info,
+  .footer {
+    color: #444 !important;
+  }
+
+  .tag {
+    color: #805e10 !important;
+    border-color: #b18c27;
+  }
+
+  .info,
+  label,
+  button,
+  .footer,
+  .language-box {
+    display: none !important;
+  }
+
+  .result {
+    border-top: none;
+    margin-top: 20px;
+  }
+
+  .total {
+    color: #9a7418 !important;
+    font-size: 50px;
+  }
+
+  .currency {
+    color: #9a7418 !important;
+  }
+
+  .breakdown {
+    background: white !important;
+    border: 1px solid #b18c27;
+  }
+
+  .line span:last-child {
+    color: black !important;
+  }
+
+  .line.final span:last-child {
+    color: #9a7418 !important;
+  }
+
+  .print-date {
+    display: block;
+    text-align: right;
+    color: #555;
+    font-size: 14px;
+    margin-top: 15px;
+  }
+
+  .rate-info {
+    color: black !important;
+  }
+}
+</style>
+</head>
+
+<body data-lang="en">
+
+<main class="app">
+
+  <header class="header">
+    <div class="icon">⚡</div>
+    <h1 id="title">Electricity Calculator</h1>
+    <div class="subtitle" id="subtitle">
+      Residential Electricity Bill
+    </div>
+    <div class="tag">LT-A | 230/400V</div>
+  </header>
+
+  <!-- LANGUAGE SWITCHER -->
+
+  <div class="language-box">
+    <span class="language-label" id="languageLabel">
+      Select Language
+    </span>
+
+    <div class="language-buttons">
+      <button class="lang-btn active" id="englishBtn"
+        onclick="setLanguage('en')">
+        English
+      </button>
+
+      <button class="lang-btn" id="banglaBtn"
+        onclick="setLanguage('bn')">
+        বাংলা
+      </button>
+    </div>
+  </div>
+
+  <div class="info">
+    <div class="info-title" id="infoTitle">
+      Residential Tariff
+    </div>
+    <p id="infoText">
+      Automatic calculation based on residential electricity rates.
+    </p>
+  </div>
+
+  <label>
+    <span id="unitsLabel">
+      ⚡ Monthly Electricity Consumption (Units)
+    </span>
+
+    <input
+      type="number"
+      id="units"
+      min="0"
+      step="any"
+      placeholder="Enter units consumed"
+    >
+  </label>
+
+  <label>
+    <span id="demandLabel">Demand Load (kW)</span>
+
+    <input
+      type="number"
+      id="demand"
+      min="0"
+      step="any"
+      placeholder="Enter demand load"
+    >
+  </label>
+
+  <section class="result" aria-live="polite">
+
+    <div class="result-heading" id="resultHeading">
+      Estimated Total Bill
+    </div>
+
+    <div class="total">
+      <span class="currency">৳</span>
+      <span id="total">0.00</span>
+    </div>
+
+    <div class="breakdown">
+
+      <div class="line">
+        <span id="consumptionLabel">Total Units Consumed</span>
+        <span id="used">0 units</span>
+      </div>
+
+      <div class="rate-info" id="slabDetails"></div>
+
+      <div class="line">
+        <span id="energyLabel">Total Energy Charge</span>
+        <span id="energy">৳0.00</span>
+      </div>
+
+      <div class="line">
+        <span id="demandChargeLabel">Demand Charge</span>
+        <span id="demandCharge">৳0.00</span>
+      </div>
+
+      <div class="line">
+        <span id="meterRentLabel">Meter Rent</span>
+        <span id="meterRent">৳0.00</span>
+      </div>
+
+      <div class="line">
+        <span id="subtotalLabel">Subtotal (Principal Amount)</span>
+        <span id="subtotal">৳0.00</span>
+      </div>
+
+      <div class="line">
+        <span id="vatLabel">Government VAT (5%)</span>
+        <span id="vat">৳0.00</span>
+      </div>
+
+      <div class="line final">
+        <span id="finalLabel">Total Payable</span>
+        <span id="final">৳0.00</span>
+      </div>
+
+    </div>
+
+    <div class="rate-info" id="summary">
+      Enter your monthly units and demand load.
+    </div>
+
+    <div class="print-date" id="printDate"></div>
+
+  </section>
+
+  <button type="button" class="action-btn pdf-btn" id="downloadPDF">
+    ↓ Download Bill as PDF
+  </button>
+
+  <button type="button" class="action-btn reset-btn" id="clear">
+    ↻ Reset Calculator
+  </button>
+
+  <div class="footer" id="footer">
+    RESIDENTIAL LT-A • ELECTRICITY BILL ESTIMATOR
+  </div>
+
+</main>
+
+<script>
+
+// LANGUAGE TRANSLATIONS
+
+const translations = {
+
+  en: {
+    title: "Electricity Calculator",
+    subtitle: "Residential Electricity Bill",
+    language: "Select Language",
+    infoTitle: "Residential Tariff",
+    infoText: "Automatic calculation based on residential electricity rates.",
+    unitsLabel: "⚡ Monthly Electricity Consumption (Units)",
+    unitsPlaceholder: "Enter units consumed",
+    demandLabel: "Demand Load (kW)",
+    demandPlaceholder: "Enter demand load",
+    resultHeading: "Estimated Total Bill",
+    consumption: "Total Units Consumed",
+    unit: "units",
+    energy: "Total Energy Charge",
+    demandCharge: "Demand Charge",
+    meterRent: "Meter Rent",
+    subtotal: "Subtotal (Principal Amount)",
+    vat: "Government VAT (5%)",
+    final: "Total Payable",
+    reset: "↻ Reset Calculator",
+    pdf: "↓ Download Bill as PDF",
+    footer: "RESIDENTIAL LT-A • ELECTRICITY BILL ESTIMATOR",
+    lifeline: "Lifeline",
+    progressive: "Progressive slabs",
+    energyCalculation: "Energy calculation:",
+    demandCalculation: "Demand charge",
+    billDate: "Bill Generated On: ",
+    invalid: "Please enter valid electricity consumption first.",
+    demandRate: "Demand rate"
+  },
+
+  bn: {
+    title: "বিদ্যুৎ বিল ক্যালকুলেটর",
+    subtitle: "আবাসিক বিদ্যুৎ বিল",
+    language: "ভাষা নির্বাচন করুন",
+    infoTitle: "আবাসিক বিদ্যুৎ ট্যারিফ",
+    infoText: "আবাসিক বিদ্যুতের নির্ধারিত মূল্য অনুযায়ী স্বয়ংক্রিয় হিসাব।",
+    unitsLabel: "⚡ মাসিক বিদ্যুৎ খরচ (ইউনিট)",
+    unitsPlaceholder: "ব্যবহৃত ইউনিট লিখুন",
+    demandLabel: "ডিমান্ড লোড (কিলোওয়াট)",
+    demandPlaceholder: "ডিমান্ড লোড লিখুন",
+    resultHeading: "আনুমানিক মোট বিল",
+    consumption: "মোট ব্যবহৃত ইউনিট",
+    unit: "ইউনিট",
+    energy: "মোট বিদ্যুৎ খরচ",
+    demandCharge: "ডিমান্ড চার্জ",
+    meterRent: "মিটার ভাড়া",
+    subtotal: "উপমোট (মূল টাকা)",
+    vat: "সরকারি ভ্যাট (৫%)",
+    final: "সর্বমোট বিল",
+    reset: "↻ রিসেট করুন",
+    pdf: "↓ বিল PDF ডাউনলোড করুন",
+    footer: "আবাসিক LT-A • বিদ্যুৎ বিল ক্যালকুলেটর",
+    lifeline: "লাইফলাইন",
+    progressive: "ধাপভিত্তিক ট্যারিফ",
+    energyCalculation: "বিদ্যুৎ খরচের হিসাব:",
+    demandCalculation: "ডিমান্ড চার্জ",
+    billDate: "বিল তৈরির তারিখ: ",
+    invalid: "প্রথমে সঠিক বিদ্যুৎ ব্যবহারের ইউনিট লিখুন।",
+    demandRate: "ডিমান্ড রেট"
+  }
+
+};
+
+let currentLanguage = "en";
+
+// NUMBER FORMAT
+
+function fmt(n) {
+  return Number(n).toLocaleString(
+    currentLanguage === "bn" ? "bn-BD" : "en-US",
+    {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    }
+  );
+}
+
+// SET LANGUAGE
+
+function setLanguage(lang) {
+
+  currentLanguage = lang;
+
+  const t = translations[lang];
+
+  document.body.dataset.lang = lang;
+  document.documentElement.lang = lang;
+
+  document.getElementById("title").textContent = t.title;
+  document.getElementById("subtitle").textContent = t.subtitle;
+  document.getElementById("languageLabel").textContent = t.language;
+
+  document.getElementById("infoTitle").textContent = t.infoTitle;
+  document.getElementById("infoText").textContent = t.infoText;
+
+  document.getElementById("unitsLabel").textContent = t.unitsLabel;
+  document.getElementById("units").placeholder = t.unitsPlaceholder;
+
+  document.getElementById("demandLabel").textContent = t.demandLabel;
+  document.getElementById("demand").placeholder = t.demandPlaceholder;
+
+  document.getElementById("resultHeading").textContent = t.resultHeading;
+  document.getElementById("consumptionLabel").textContent = t.consumption;
+  document.getElementById("energyLabel").textContent = t.energy;
+  document.getElementById("demandChargeLabel").textContent = t.demandCharge;
+  document.getElementById("meterRentLabel").textContent = t.meterRent;
+  document.getElementById("subtotalLabel").textContent = t.subtotal;
+  document.getElementById("vatLabel").textContent = t.vat;
+  document.getElementById("finalLabel").textContent = t.final;
+
+  document.getElementById("downloadPDF").textContent = t.pdf;
+  document.getElementById("clear").textContent = t.reset;
+  document.getElementById("footer").textContent = t.footer;
+
+  document.getElementById("englishBtn").classList.toggle(
+    "active", lang === "en"
+  );
+
+  document.getElementById("banglaBtn").classList.toggle(
+    "active", lang === "bn"
+  );
+
+  calculate();
+}
+
+// TARIFF RATES — progressive calculation
+const rates = [
+  { limit: 75, rate: 5.26, name: "Step 1", bn: "ধাপ ১" },
+  { limit: 200, rate: 7.20, name: "Step 2", bn: "ধাপ ২" },
+  { limit: 300, rate: 7.59, name: "Step 3", bn: "ধাপ ৩" },
+  { limit: 400, rate: 8.02, name: "Step 4", bn: "ধাপ ৪" },
+  { limit: Infinity, rate: 8.02, name: "Step 4+", bn: "ধাপ ৪+" }
+];
+
+// MONTHLY CHARGES
+const DEMAND_RATE = 42;       // Tk per kW per month
+const METER_RENT = 40;        // Fixed Tk per month
+const VAT_RATE = 0.05;
+
+// ENERGY CALCULATION
+function calculateEnergy(units) {
+  let remaining = units;
+  let previousLimit = 0;
+  let charge = 0;
+  const details = [];
+
+  for (const slab of rates) {
+    const slabUnits = Math.max(
+      0,
+      Math.min(remaining, slab.limit - previousLimit)
+    );
+
+    if (slabUnits > 0) {
+      const slabCharge = slabUnits * slab.rate;
+      charge += slabCharge;
+
+      const slabName =
+        currentLanguage === "bn" ? slab.bn : slab.name;
+
+      const rangeStart = previousLimit + 1;
+      const rangeEnd =
+        slab.limit === Infinity ? "∞" : slab.limit;
+
+      details.push(
+        "• " + slabName + " (" +
+        rangeStart + "–" + rangeEnd +
+        " " + translations[currentLanguage].unit +
+        ") (" + fmt(slabUnits) + " " +
+        translations[currentLanguage].unit +
+        " @ ৳" + fmt(slab.rate) + ")"
+      );
+
+      remaining -= slabUnits;
+    }
+
+    previousLimit = slab.limit;
+
+    if (remaining <= 0) break;
+  }
+
+  return {
+    charge,
+    details: details.join("<br>")
+  };
+}
+
+// MAIN CALCULATION
+function calculate() {
+  const units = Math.max(
+    0,
+    Number(document.getElementById("units").value) || 0
+  );
+
+  const demand = Math.max(
+    0,
+    Number(document.getElementById("demand").value) || 0
+  );
+
+  const energyResult = calculateEnergy(units);
+
+  // Apply monthly charges only after electricity units are entered.
+  const hasConsumption = units > 0;
+  const demandCharge = hasConsumption ? demand * DEMAND_RATE : 0;
+  const meterRent = hasConsumption ? METER_RENT : 0;
+
+  // Subtotal
+  const subtotal =
+    energyResult.charge + demandCharge + meterRent;
+
+  // Government VAT is added only after units are entered.
+  const vat = hasConsumption ? subtotal * VAT_RATE : 0;
+
+  // Final bill
+  const total = subtotal + vat;
+
+  document.getElementById("total").textContent = fmt(total);
+  document.getElementById("final").textContent = "৳" + fmt(total);
+
+  document.getElementById("used").textContent =
+    fmt(units) + " " + translations[currentLanguage].unit;
+
+  document.getElementById("slabDetails").innerHTML =
+    energyResult.details || "—";
+
+  document.getElementById("energy").textContent =
+    "৳" + fmt(energyResult.charge);
+
+  document.getElementById("demandCharge").textContent =
+    "৳" + fmt(demandCharge);
+
+  document.getElementById("meterRent").textContent =
+    "৳" + fmt(meterRent);
+
+  document.getElementById("subtotal").textContent =
+    "৳" + fmt(subtotal);
+
+  document.getElementById("vat").textContent =
+    "৳" + fmt(vat);
+
+  document.getElementById("summary").innerHTML =
+    (hasConsumption
+      ? translations[currentLanguage].demandCalculation +
+        ": " + fmt(demand) + " kW × ৳" +
+        fmt(DEMAND_RATE) + " = ৳" +
+        fmt(demandCharge) + " / month<br>" +
+
+        translations[currentLanguage].meterRent +
+        ": Fixed ৳" + fmt(METER_RENT) +
+        " / month<br>" +
+
+        translations[currentLanguage].vat +
+        ": 5% × ৳" + fmt(subtotal) +
+        " = ৳" + fmt(vat)
+      : (currentLanguage === "bn"
+          ? "বিল হিসাব করতে বিদ্যুৎ ব্যবহারের ইউনিট লিখুন।"
+          : "Enter electricity units to calculate the bill."));
+}
+
+// LIVE INPUT
+
+document.getElementById("units").addEventListener("input", calculate);
+document.getElementById("demand").addEventListener("input", calculate);
+
+// PDF DOWNLOAD
+
+document.getElementById("downloadPDF").addEventListener("click", function() {
+
+  const unitsField = document.getElementById("units");
+  const units = Number(unitsField.value);
+
+  if (
+    unitsField.value.trim() === "" ||
+    !Number.isFinite(units) ||
+    units < 0
+  ) {
+    alert(translations[currentLanguage].invalid);
+    unitsField.focus();
+    return;
+  }
+
+  const now = new Date();
+
+  const date = now.toLocaleDateString(
+    currentLanguage === "bn" ? "bn-BD" : "en-GB",
+    {
+      day: "2-digit",
+      month: "long",
+      year: "numeric"
+    }
+  );
+
+  document.getElementById("printDate").textContent =
+    translations[currentLanguage].billDate + date;
+
+  window.print();
+
+});
+
+// RESET
+
+document.getElementById("clear").addEventListener("click", function() {
+
+  document.getElementById("units").value = "";
+  document.getElementById("demand").value = "";
+
+  calculate();
+
+  document.getElementById("units").focus();
+
+});
+
+// INITIALIZE
+
+setLanguage("en");
+
+</script>
+
+</body>
+</html>
